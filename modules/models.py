@@ -23,6 +23,7 @@ def load_model(model_name, loader=None):
         'ExLlamav2_HF': ExLlamav2_HF_loader,
         'ExLlamav2': ExLlamav2_loader,
         'TensorRT-LLM': TensorRT_LLM_loader,
+        'AI server compatible': AI_server_compatible_loader,
     }
 
     metadata = get_model_metadata(model_name)
@@ -53,7 +54,7 @@ def load_model(model_name, loader=None):
         return None, None
 
     shared.settings.update({k: v for k, v in metadata.items() if k in shared.settings})
-    if loader.lower().startswith('exllama') or loader.lower().startswith('tensorrt') or loader == 'llama.cpp':
+    if loader.lower().startswith('exllama') or loader.lower().startswith('tensorrt') or loader == 'llama.cpp' or loader == 'AI server compatible':
         shared.settings['truncation_length'] = shared.args.ctx_size
 
     shared.is_multimodal = False
@@ -129,6 +130,12 @@ def TensorRT_LLM_loader(model_name):
 
     model = TensorRTLLMModel.from_pretrained(model_name)
     return model
+
+
+def AI_server_compatible_loader(model_name):
+    from modules.openai_compatible import OpenAICompatibleModel
+    model = OpenAICompatibleModel(model_name)
+    return model, model
 
 
 def unload_model(keep_model_name=False):
