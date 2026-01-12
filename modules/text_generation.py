@@ -40,7 +40,7 @@ def _generate_reply(question, state, stopping_strings=None, is_chat=False, escap
             yield ''
             return
 
-        if shared.model.__class__.__name__ in ['LlamaServer', 'Exllamav2Model', 'Exllamav3Model', 'TensorRTLLMModel']:
+        if shared.model.__class__.__name__ in ['LlamaServer', 'Exllamav2Model', 'Exllamav3Model', 'TensorRTLLMModel', 'OpenAICompatibleModel']:
             generate_func = generate_reply_custom
         else:
             generate_func = generate_reply_HF
@@ -115,6 +115,16 @@ def encode(prompt, add_special_tokens=True, add_bos_token=True, truncation_lengt
     # llama.cpp case
     if shared.model.__class__.__name__ == 'LlamaServer':
         input_ids = shared.tokenizer.encode(str(prompt), add_bos_token=add_bos_token)
+        input_ids = np.array(input_ids).reshape(1, len(input_ids))
+
+        if truncation_length is not None:
+            input_ids = input_ids[:, -truncation_length:]
+
+        return input_ids
+
+    # OpenAI compatible case
+    if shared.model.__class__.__name__ == 'OpenAICompatibleModel':
+        input_ids = shared.tokenizer.encode(str(prompt))
         input_ids = np.array(input_ids).reshape(1, len(input_ids))
 
         if truncation_length is not None:
